@@ -10,6 +10,9 @@ function adminForm_sxmlsg()
   <div class="wrap sxmlsg_box">
     <h2><?php esc_html_e('Simple XML Sitemap Generator', 'simple-xml-sitemap-generator'); ?></h2>
 
+    <?php if (!get_option('blog_public')) : ?>
+      <div class="notice notice-info inline"><p><?php esc_html_e('WordPress discourages search engines from indexing this site (Settings → Reading). The plugin still generates a public sitemap.', 'simple-xml-sitemap-generator'); ?></p></div>
+    <?php endif; ?>
     <p><?php esc_html_e('With this Plugin an XML Sitemap will be generated automatically.', 'simple-xml-sitemap-generator'); ?></p>
     <h3><?php esc_html_e('Installation Manual', 'simple-xml-sitemap-generator'); ?></h3>
     <p><?php esc_html_e('At the first installation you just have to refresh or resave a post or page, and after that your xml file is generated.', 'simple-xml-sitemap-generator'); ?></p>
@@ -113,9 +116,27 @@ foreach($categories as $category) {
 
   function saveCPT_sxmlsg()
   {
-    $sxmlsg_cpt = isset($_POST['sxmlsg_cpt']) ? sanitize_text_field($_POST['sxmlsg_cpt']) : '0';
+    if (!isset($_POST['sxmlsg_cpt']) || !is_string($_POST['sxmlsg_cpt'])) return;
 
-    update_option('sxmlsg_cpt', $sxmlsg_cpt);
+    $types = sxmlsg_post_types();
+    $previous = sxmlsg_cpt_slugs(get_option('sxmlsg_cpt', ''));
+    $selected = sxmlsg_cpt_slugs(wp_unslash($_POST['sxmlsg_cpt']));
+    $saved = array();
+    $ignored = array();
+    foreach ($selected as $slug) {
+      if (isset($types['automatic'][$slug])) continue;
+      // Die Auswahl vorübergehend deaktivierter Plugins beim Speichern behalten.
+      $inactive = in_array($slug, $previous, true) && !post_type_exists($slug) && preg_match('/^[a-z0-9_-]{1,20}$/', $slug);
+      if (isset($types['optional'][$slug]) || $inactive) {
+        $saved[] = $slug;
+      } else {
+        $ignored[] = $slug;
+      }
+    }
+    update_option('sxmlsg_cpt', implode(', ', $saved));
+    if ($ignored) {
+      echo '<div class="notice notice-warning inline"><p>' . esc_html__('Not saved because these post types are unavailable or not public', 'simple-xml-sitemap-generator') . ' &ndash; ' . esc_html(implode(', ', $ignored)) . '</p></div>';
+    }
   }
 
 
@@ -136,7 +157,10 @@ foreach($categories as $category) {
 
 
     $sxmlsg_kategorien_view = get_option('sxmlsg_kategorien');
-    $sxmlsg_cpt = get_option('sxmlsg_cpt');
+    $sxmlsg_cpt = get_option('sxmlsg_cpt', '');
+    $types = sxmlsg_post_types();
+    $selected = sxmlsg_cpt_slugs($sxmlsg_cpt);
+    $unavailable = array_diff($selected, array_keys($types['automatic']), array_keys($types['optional']));
 
 
     ?>
@@ -177,21 +201,68 @@ foreach($categories as $category) {
       </form><br />
     </div>
     <div class="sxmlsg_box">
-      <form method="post">
+      <form method="post" id="sxmlsg-cpt-form">
         <h3><?php esc_html_e('Custom Post Type', 'simple-xml-sitemap-generator'); ?></h3>
-        <p><?php esc_html_e('Would you like to display CPT in your sitemap? Then enter the cpt slug separated by a comma (,) in the field below.', 'simple-xml-sitemap-generator'); ?></p>
+        <p><strong><?php esc_html_e('Automatically included', 'simple-xml-sitemap-generator'); ?></strong> &ndash;
+          <?php echo esc_html(implode(', ', $types['automatic'])); ?>
+        </p>
+        <?php if ($types['optional']) : ?>
+          <p id="sxmlsg-cpt-help"><?php esc_html_e('Select additional post types or enter their slugs separated by commas.', 'simple-xml-sitemap-generator'); ?></p>
+          <div class="sxmlsg-cpt-buttons hide-if-no-js" role="group" aria-labelledby="sxmlsg-cpt-help">
+            <?php foreach ($types['optional'] as $slug => $label) : ?>
+              <button type="button" class="button" data-cpt="<?php echo esc_attr($slug); ?>" aria-pressed="<?php echo in_array($slug, $selected, true) ? 'true' : 'false'; ?>">
+                <?php echo esc_html($label . ' (' . $slug . ')'); ?>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        <?php else : ?>
+          <p><?php esc_html_e('No additional public post types are available.', 'simple-xml-sitemap-generator'); ?></p>
+        <?php endif; ?>
+        <?php if ($unavailable) : ?>
+          <p class="description"><?php esc_html_e('Currently unavailable and excluded from the sitemap', 'simple-xml-sitemap-generator'); ?> &ndash; <?php echo esc_html(implode(', ', $unavailable)); ?></p>
+        <?php endif; ?>
 
-        <label for="sxmlsg_cpt"><strong><?php _e('CPT', 'simple-xml-sitemap-generator'); ?></strong><br />
-          <input type="text" id="sxmlsg_cpt" size="50" name="sxmlsg_cpt" value="<?php echo $sxmlsg_cpt ?>" placeholder="project, books, car">
+        <label for="sxmlsg_cpt"><strong><?php esc_html_e('CPT', 'simple-xml-sitemap-generator'); ?></strong><br />
+          <input type="text" id="sxmlsg_cpt" size="50" name="sxmlsg_cpt" value="<?php echo esc_attr($sxmlsg_cpt); ?>" placeholder="<?php echo esc_attr(implode(', ', array_slice(array_keys($types['optional']), 0, 3))); ?>">
 
         </label><br /><br />
 
-        <input type="submit" style="height: 25px; width: 250px" name="sxmlsg_cpt_submit" value="<?php _e('Save', 'simple-xml-sitemap-generator'); ?>">
+        <input type="submit" style="height: 25px; width: 250px" name="sxmlsg_cpt_submit" value="<?php esc_attr_e('Save', 'simple-xml-sitemap-generator'); ?>">
         <?php wp_nonce_field('nonce_sxmlsg_cpt_field', 'nonce_sxmlsg_cpt'); ?>
+        <p class="description"><?php esc_html_e('Changes take effect the next time the sitemap is generated.', 'simple-xml-sitemap-generator'); ?></p>
       </form><br />
+      <script>
+        (() => {
+          const field = document.getElementById('sxmlsg_cpt');
+          const buttons = document.querySelectorAll('#sxmlsg-cpt-form [data-cpt]');
+          const selection = () => new Set(field.value.toLowerCase().split(',').map(slug => slug.trim()).filter(Boolean));
+
+          function syncButtons() {
+            const selected = selection();
+            buttons.forEach(button => {
+              const active = selected.has(button.dataset.cpt);
+              button.setAttribute('aria-pressed', String(active));
+              button.classList.toggle('button-primary', active);
+            });
+          }
+
+          buttons.forEach(button => {
+            button.addEventListener('click', () => {
+              const selected = selection();
+              const slug = button.dataset.cpt;
+              if (selected.has(slug)) selected.delete(slug);
+              else selected.add(slug);
+              field.value = Array.from(selected).join(', ');
+              syncButtons();
+            });
+          });
+          field.addEventListener('input', syncButtons);
+          syncButtons();
+        })();
+      </script>
 
       <form method="post">
-        <input type="submit" style="height: 25px; width: 250px" name="submit_cpt_reset" value="<?php _e('Reset', 'simple-xml-sitemap-generator'); ?>">
+        <input type="submit" style="height: 25px; width: 250px" name="submit_cpt_reset" value="<?php esc_attr_e('Reset', 'simple-xml-sitemap-generator'); ?>">
         <?php wp_nonce_field('nonce_reset_cpt_field', 'nonce_reset_cpt'); ?>
       </form>
     </div>

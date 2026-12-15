@@ -11,6 +11,7 @@ if (! defined('WP_UNINSTALL_PLUGIN')) {
 $options = array(
     'sxmlsg_kategorien',
     'sxmlsg_cpt',
+    'sxmlsg_sitemap_hash',
 
 );
 

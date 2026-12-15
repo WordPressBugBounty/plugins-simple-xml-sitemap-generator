@@ -3,11 +3,11 @@
 Plugin Name: Simple XML Sitemap Generator
 Plugin URI: http://www.chefblogger.me
 Description: XML Sitemap creates an XML for use with Google and Yahoo (and Yes! Bing too). Just install it to your wordpress installation and let the plugin do his job. <a href="options-general.php?page=QWA_sxmlsg">Administration</a>
-Version: 2.5.1
+Version: 2.6
 Author: Eric-Oliver Mächler
 Author URI: http://www.chefblogger.me
 Requires at least: 4.0
-Tested up to: 7.1
+Tested up to: 7.2
 Text Domain: simple-xml-sitemap-generator
 Domain Path: /languages
 License: GPLv2 or later
@@ -21,7 +21,7 @@ function sxmlsg_enqueue_styles()
 {
   // Pfad zum PHP-Stylesheet
   $php_file = plugins_url('css/style.php', __FILE__);
-  wp_enqueue_style('sxmlsg-style', $php_file);
+  wp_enqueue_style('sxmlsg-style', $php_file, array(), '2.6');
 }
 
 add_action('admin_enqueue_scripts', 'sxmlsg_enqueue_styles');
@@ -38,17 +38,46 @@ add_action('init', 'my_plugin_initsimplexmlsitemapgenerator');
 // WordPress internen XML Sitemap Generator abschalten
 add_filter('wp_sitemaps_enabled', '__return_false');
 
+// Formular und XML verwenden dieselben öffentlich aufrufbaren Beitragstypen.
+function sxmlsg_post_types()
+{
+  $types = array('automatic' => array(), 'optional' => array());
+  foreach (get_post_types(array('public' => true), 'objects') as $slug => $type) {
+    if ($type->_builtin && !in_array($slug, array('post', 'page'), true)) continue;
+    if (!$type->_builtin && !$type->publicly_queryable) continue;
+    if (function_exists('is_post_type_viewable') && !is_post_type_viewable($type)) continue;
+
+    $group = in_array($slug, array('post', 'page', 'product'), true) ? 'automatic' : 'optional';
+    $types[$group][$slug] = $type->labels->name;
+  }
+  return $types;
+}
+
+function sxmlsg_cpt_slugs($value)
+{
+  $slugs = array_map('trim', explode(',', strtolower((string) $value)));
+  return array_unique(array_diff($slugs, array('')));
+}
+
+function sxmlsg_included_post_types()
+{
+  $types = sxmlsg_post_types();
+  $selected = sxmlsg_cpt_slugs(get_option('sxmlsg_cpt', ''));
+  return array_merge(array_keys($types['automatic']), array_intersect($selected, array_keys($types['optional'])));
+}
+
 // Sitemap-Erstellung
 function sg_create_sitemap()
 {
-  $sxmlsg_cpt = get_option('sxmlsg_cpt');
-  $cpt_array = array_map('trim', explode(',', $sxmlsg_cpt));
+  $post_types = sxmlsg_included_post_types();
+  if (!$post_types) return;
 
   $postsForSitemap = get_posts(array(
     'numberposts' => -1,
     'orderby'     => 'modified',
-    //'post_type'   => array('post', 'page', 'product'),
-    'post_type'   => array_merge(array('post', 'page', 'product'), $cpt_array),
+    'post_type'   => $post_types,
+    'post_status' => 'publish',
+    'has_password' => false,
     'order'       => 'DESC'
   ));
 
@@ -104,15 +133,18 @@ function sg_create_sitemap()
 
   if (empty($wp_filesystem)) {
     require_once ABSPATH . 'wp-admin/includes/file.php';
-    WP_Filesystem();
+    if (!WP_Filesystem()) return;
   }
 
   if ($wp_filesystem) {
     $sitemap_file = ABSPATH . 'sitemap.xml';
 
     // Sicherstellen, dass das Stammverzeichnis beschreibbar ist
+    if (is_link($sitemap_file)) return;
     if ($wp_filesystem->is_writable(ABSPATH)) {
-      $wp_filesystem->put_contents($sitemap_file, $sitemap, FS_CHMOD_FILE);
+      if ($wp_filesystem->put_contents($sitemap_file, $sitemap, FS_CHMOD_FILE)) {
+        update_option('sxmlsg_sitemap_hash', hash('sha256', $sitemap));
+      }
     } else {
       error_log('Sitemap-Verzeichnis ist nicht beschreibbar: ' . ABSPATH);
     }
@@ -123,3 +155,15 @@ function sg_create_sitemap()
 
 add_action("publish_post", "sg_create_sitemap");
 add_action("publish_page", "sg_create_sitemap");
+
+function sxmlsg_post_visibility_changed($post_id, $after, $before)
+{
+  if ($before->post_status !== 'publish') return;
+  if ($after->post_status === 'publish') {
+    if ($before->post_password === $after->post_password) return;
+    // Beiträge und Seiten wurden bereits über die publish-Hooks aktualisiert.
+    if (in_array($after->post_type, array('post', 'page'), true)) return;
+  }
+  if (in_array($before->post_type, sxmlsg_included_post_types(), true)) sg_create_sitemap();
+}
+add_action('post_updated', 'sxmlsg_post_visibility_changed', 10, 3);

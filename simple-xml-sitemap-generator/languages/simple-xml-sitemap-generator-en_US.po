@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Simple XML Sitemap Generator\n"
-"POT-Creation-Date: 2026-01-15 19:18+0100\n"
-"PO-Revision-Date: 2026-01-15 19:18+0100\n"
+"POT-Creation-Date: 2026-12-14 10:08+0100\n"
+"PO-Revision-Date: 2026-12-14 10:08+0100\n"
 "Last-Translator: Eric Mächler <eric@chefblogger.me>\n"
 "Language-Team: \n"
 "Language: en_US\n"
@@ -25,15 +25,19 @@ msgstr ""
 msgid "Simple XML Sitemap Generator"
 msgstr "Simple XML Sitemap Generator"
 
-#: form.php:13
+#: form.php:14
+msgid "WordPress discourages search engines from indexing this site (Settings → Reading). The plugin still generates a public sitemap."
+msgstr "WordPress discourages search engines from indexing this site (Settings → Reading). The plugin still generates a public sitemap."
+
+#: form.php:16
 msgid "With this Plugin an XML Sitemap will be generated automatically."
 msgstr "With this Plugin an XML Sitemap will be generated automatically."
 
-#: form.php:14
+#: form.php:17
 msgid "Installation Manual"
 msgstr "Installation Manual"
 
-#: form.php:15
+#: form.php:18
 msgid ""
 "At the first installation you just have to refresh or resave a post or page, "
 "and after that your xml file is generated."
@@ -41,51 +45,67 @@ msgstr ""
 "At the first installation you just have to refresh or resave a post or page, "
 "and after that your xml file is generated."
 
-#: form.php:106
+#: form.php:109
 msgid "new setting saved"
 msgstr "new setting saved"
 
-#: form.php:145
+#: form.php:169
 msgid "Add WordPress post category to the Sitemap?"
 msgstr "Add WordPress post category to the Sitemap?"
 
-#: form.php:154 form.php:159 form.php:164
+#: form.php:178 form.php:183 form.php:188
 msgid "No"
 msgstr "No"
 
-#: form.php:155 form.php:160 form.php:165
+#: form.php:179 form.php:184 form.php:189
 msgid "Yes"
 msgstr "Yes"
 
-#: form.php:175 form.php:189
+#: form.php:199 form.php:230
 msgid "Save"
 msgstr "Save"
 
-#: form.php:181
+#: form.php:205
 msgid "Custom Post Type"
 msgstr "Custom Post Type"
 
-#: form.php:182
-msgid ""
-"Would you like to display CPT in your sitemap? Then enter the cpt slug "
-"separated by a comma (,) in the field below."
-msgstr ""
-"Would you like to display CPT in your sitemap? Then enter the cpt slug "
-"separated by a comma (,) in the field below."
+#: form.php:138
+msgid "Not saved because these post types are unavailable or not public"
+msgstr "Not saved because these post types are unavailable or not public"
 
-#: form.php:184
+#: form.php:206
+msgid "Automatically included"
+msgstr "Automatically included"
+
+#: form.php:210
+msgid "Select additional post types or enter their slugs separated by commas."
+msgstr "Select additional post types or enter their slugs separated by commas."
+
+#: form.php:219
+msgid "No additional public post types are available."
+msgstr "No additional public post types are available."
+
+#: form.php:222
+msgid "Currently unavailable and excluded from the sitemap"
+msgstr "Currently unavailable and excluded from the sitemap"
+
+#: form.php:232
+msgid "Changes take effect the next time the sitemap is generated."
+msgstr "Changes take effect the next time the sitemap is generated."
+
+#: form.php:225
 msgid "CPT"
 msgstr "CPT"
 
-#: form.php:194
+#: form.php:265
 msgid "Reset"
 msgstr "Reset"
 
-#: form.php:206
+#: form.php:277
 msgid "Exclude Post or Pages or WooCommerce Product?"
 msgstr "Exclude Post or Pages or WooCommerce Product?"
 
-#: form.php:207
+#: form.php:278
 msgid ""
 "You would to to prevent certain Posts or Pages or WooCommerce Product from "
 "being displayed in the xml sitemap?"
@@ -93,23 +113,23 @@ msgstr ""
 "You would to to prevent certain Posts or Pages or WooCommerce Product from "
 "being displayed in the xml sitemap?"
 
-#: form.php:208 form.php:222
+#: form.php:279 form.php:293
 msgid "1. Create  new Custome Field"
 msgstr "1. Create  new Custome Field"
 
-#: form.php:209
+#: form.php:280
 msgid "2. enter the following text <b>sitemap</b> in the <b>Name</b> field"
 msgstr "2. enter the following text <b>sitemap</b> in the <b>Name</b> field"
 
-#: form.php:210
+#: form.php:281
 msgid "3. enter the following text <b>no</b> in the <b>Value</b> field"
 msgstr "3. enter the following text <b>no</b> in the <b>Value</b> field"
 
-#: form.php:211 form.php:226
+#: form.php:282 form.php:297
 msgid "4. save this post or page or woocommerce product"
 msgstr "4. save this post or page or woocommerce product"
 
-#: form.php:212
+#: form.php:283
 msgid ""
 "5. this post / page / or woocommerce product is no longer displayed in your "
 "xml sitemap"
@@ -117,30 +137,30 @@ msgstr ""
 "5. this post / page / or woocommerce product is no longer displayed in your "
 "xml sitemap"
 
-#: form.php:220
+#: form.php:291
 msgid "Set sitemap priority value yourself"
 msgstr "Set sitemap priority value yourself"
 
-#: form.php:221
+#: form.php:292
 msgid "You want to set the priority value yourself in your posts or pages?"
 msgstr "You want to set the priority value yourself in your posts or pages?"
 
-#: form.php:223
+#: form.php:294
 #, fuzzy
 #| msgid "2. enter the following text <b>sitemap</b> in the <b>Name</b> field"
 msgid ""
 "2. enter the following text <b>sitemapscore</b> in the <b>Name</b> field"
 msgstr "2. enter the following text <b>sitemap</b> in the <b>Name</b> field"
 
-#: form.php:224
+#: form.php:295
 msgid "3a. now you can add your priority value in the <b>Value</b> field. "
 msgstr "3a. now you can add your priority value in the <b>Value</b> field. "
 
-#: form.php:225
+#: form.php:296
 msgid "3b. the value must be between 0 and 1 (exp 0.8) "
 msgstr "3b. the value must be between 0 und 1 (Beispiel 0.8) "
 
-#: form.php:227
+#: form.php:298
 #, fuzzy
 #| msgid ""
 #| "5. this post / page / or woocommerce product is no longer displayed in "
@@ -152,11 +172,11 @@ msgstr ""
 "5. this post / page / or woocommerce product is no longer displayed in your "
 "xml sitemap"
 
-#: form.php:237
+#: form.php:308
 msgid "Plugin recommendation"
 msgstr "Plugin recommendation"
 
-#: form.php:238
+#: form.php:309
 msgid ""
 "if you need are looking for a seo plugin for your wordpress, then I "
 "recommend this plugin called \"WP Smart SEO\"."
@@ -164,11 +184,11 @@ msgstr ""
 "if you need are looking for a seo plugin for your wordpress, then I "
 "recommend this plugin called \"WP Smart SEO\"."
 
-#: form.php:239 form.php:242
+#: form.php:310 form.php:313
 msgid "Download:"
 msgstr "Download:"
 
-#: form.php:241
+#: form.php:312
 msgid ""
 "If you want to install google analytics (Universal and GA4), then I "
 "recommend this plugin \"Quick Google Analytics\"."
@@ -176,15 +196,15 @@ msgstr ""
 "If you want to install google analytics (Universal and GA4), then I "
 "recommend this plugin \"Quick Google Analytics\"."
 
-#: form.php:244
+#: form.php:315
 msgid "all 3 plugins work perfectly together"
 msgstr "all 3 plugins work perfectly together"
 
-#: form.php:248
+#: form.php:319
 msgid "Information"
 msgstr "Information"
 
-#: form.php:249
+#: form.php:320
 msgid ""
 "This is the Simple XML Sitemap Generator Plugin for WordPress - created by"
 msgstr ""

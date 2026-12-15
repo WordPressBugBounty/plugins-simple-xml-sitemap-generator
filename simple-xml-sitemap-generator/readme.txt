@@ -2,10 +2,10 @@
 Contributors: Annubis
 Donate link: http://www.chefblogger.me
 Tags: XML, Sitemap, Simple Sitemap, Generator, Sitemap Generator
-Version: 2.5.1
+Version: 2.6
 Requires at least: 4.0
-Tested up to: 7.1
-Stable tag: 2.5.1
+Tested up to: 7.2
+Stable tag: 2.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,7 +17,10 @@ Just install it to your wordpress installation and let the plugin do his job.
 
 For start: create or update any Post or Pages and your WordPress will create your sitemap.xml right away
 
+The sitemap remains publicly accessible even when WordPress discourages search engines from indexing the site. Only published content without a password is included. Private content and drafts are excluded.
+
 = Features =
+Select public custom post types with buttons or enter their slugs manually. Posts, pages and available WooCommerce products are included automatically.
 You can exclude certain posts or pages or woocommerce produts from the xml sitemap.
 You can set your own sitemap Value to each Post, Page or Product Page.
 
@@ -51,6 +54,9 @@ Just follow this Steps
 After install the plugin, simply create (or Update one) and WordPress create your sitemap.xml right away. Then you will able to access your sitemap in http://yoursitelink.com/sitemap.xml
 
 == Changelog ==
+= 2.6 =
+* Added buttons for selecting public custom post types and improved settings security.
+* Excluded password-protected content and added a notice when WordPress discourages indexing. The sitemap stays public.
 = 2.5.1 =
 * debug
 = 2.5 =
